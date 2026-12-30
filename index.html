@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgentBeacon | Open Agentic Web Trust Inspector & Discovery Directory</title>
+  <meta name="description" content="Discover verified Open Agentic Web sites, run live MVP Profile 0.3 conformance and secret-hygiene audits, visualize multi-agent graphs, and generate portable links.json bundles.">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./script.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <header class="hero">
+    <div class="container hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow-row">
+          <span class="brand-mark">◈ AgentBeacon</span>
+          <span id="self-audit-pill" class="live-pill">MVP Profile 0.3 · Verifying self…</span>
+        </div>
+        <h1>Trust &amp; Discovery for the Open Agentic Web</h1>
+        <p class="hero-sub">
+          Check any public <code>agent-manifest.json</code> in your browser, run MVP Profile 0.3 conformance and secret-leak checks, inspect multi-agent graphs, and export <code>links.json</code> configs. Runs on a 4-agent network right in this tab.
+        </p>
+        <div class="hero-actions">
+          <button type="button" id="btn-self-inspect" class="btn btn-primary">Self-Inspect This Site</button>
+          <button type="button" id="btn-jump-assistant" class="btn btn-secondary">Open Multi-Agent Assistant</button>
+          <a href="./agent-manifest.json" target="_blank" rel="noopener" class="btn btn-ghost">View agent-manifest.json</a>
+        </div>
+      </div>
+      <div class="kpi-grid" aria-label="Directory summary metrics">
+        <div class="kpi-card">
+          <span class="kpi-label">Conforming Sites</span>
+          <strong id="kpi-verified" class="kpi-value">--</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Avg Trust Score</span>
+          <strong id="kpi-avg-score" class="kpi-value">--</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Grounded Actions</span>
+          <strong id="kpi-actions" class="kpi-value">--</strong>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Directory State</span>
+          <strong id="kpi-version" class="kpi-value">v1</strong>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-stack">
+    <!-- Directory -->
+    <section id="directory-section" class="panel" aria-labelledby="directory-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="directory-heading">Open Agentic Web Directory</h2>
+          <p id="directory-count" class="muted">Loading directory…</p>
+        </div>
+        <button type="button" id="btn-reset-directory" class="btn btn-sm btn-ghost">Reset Seed Data</button>
+      </div>
+
+      <div class="filter-bar">
+        <label class="field">
+          <span>Search</span>
+          <input id="filter-search" type="search" placeholder="Filter by name, capability, or tag…">
+        </label>
+        <label class="field">
+          <span>Category</span>
+          <select id="filter-category">
+            <option value="All">All Categories</option>
+            <option value="Trust & Discovery">Trust &amp; Discovery</option>
+            <option value="Local Commerce">Local Commerce</option>
+            <option value="Travel & Hospitality">Travel &amp; Hospitality</option>
+            <option value="Civic & Public Data">Civic &amp; Public Data</option>
+            <option value="Healthcare">Healthcare</option>
+            <option value="Developer Tooling">Developer Tooling</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Peer Policy</span>
+          <select id="filter-policy">
+            <option value="all">Any Policy</option>
+            <option value="closed">closed</option>
+            <option value="open">open</option>
+            <option value="allowlist">allowlist</option>
+            <option value="missing">missing</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Min Trust Score: <strong id="filter-score-val">0+</strong></span>
+          <input id="filter-score" type="range" min="0" max="100" step="5" value="0">
+        </label>
+      </div>
+
+      <div id="directory-grid" class="directory-grid"></div>
+    </section>
+
+    <!-- Trust Inspector -->
+    <section id="inspector-section" class="panel" aria-labelledby="inspector-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="inspector-heading">Live MVP Profile 0.3 Trust Inspector</h2>
+          <p class="muted">Uses <code>lib/oaw-inspector.js</code> to run 14 spec and secret-leak checks locally in your browser.</p>
+        </div>
+      </div>
+
+      <form id="live-inspect-form" class="live-form">
+        <input id="live-url-input" type="url" placeholder="https://example-agentic-site.dev/" aria-label="Public agentic website URL">
+        <button type="submit" id="btn-run-live-inspect" class="btn btn-primary">Inspect Live URL</button>
+        <button type="button" id="btn-inspect-this-origin" class="btn btn-secondary">Inspect This Origin</button>
+      </form>
+
+      <div id="inspector-body" class="inspector-body"></div>
+    </section>
+
+    <!-- Compare, link export, and register -->
+    <div class="two-col-grid">
+      <section id="compare-section" class="panel" aria-labelledby="compare-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="compare-heading">Side-by-Side Trust Comparison</h2>
+            <p class="muted">Compare spec posture, grounded actions, and peer policy before linking.</p>
+          </div>
+        </div>
+        <div class="compare-pickers">
+          <select id="compare-left" aria-label="First site to compare"></select>
+          <span class="vs-badge">VS</span>
+          <select id="compare-right" aria-label="Second site to compare"></select>
+        </div>
+        <table class="compare-table">
+          <tbody id="compare-table-body"></tbody>
+        </table>
+
+        <div class="snippet-block">
+          <div class="snippet-head">
+            <div>
+              <h3>Portable Peer-Linking Snippet</h3>
+              <p class="muted">Click <strong>+ Link</strong> on any directory cards above to build your <code>links.json</code> &amp; <code>allowed_peers</code>.</p>
+            </div>
+            <button type="button" id="btn-copy-snippet" class="btn btn-sm btn-secondary">Copy JSON</button>
+          </div>
+          <pre id="snippet-output" class="code-box"></pre>
+        </div>
+      </section>
+
+      <section id="register-section" class="panel" aria-labelledby="register-heading">
+        <div class="panel-head">
+          <div>
+            <h2 id="register-heading">Register an Open Agentic Website</h2>
+            <p class="muted">Add a public HTTPS agentic site to your local directory. Both this form and the multi-agent assistant call the exact same grounded <code>App.page.registerSite()</code> method.</p>
+          </div>
+        </div>
+        <form id="register-site-form" class="register-form">
+          <label class="field">
+            <span>Site Name</span>
+            <input name="siteName" type="text" required minlength="2" maxlength="80" placeholder="e.g. Open Transit Guide">
+          </label>
+          <label class="field">
+            <span>Public HTTPS URL</span>
+            <input name="siteUrl" type="url" required placeholder="https://transit.cascadia-open.example">
+          </label>
+          <label class="field">
+            <span>Category</span>
+            <select name="siteCategory">
+              <option value="Trust & Discovery">Trust &amp; Discovery</option>
+              <option value="Local Commerce">Local Commerce</option>
+              <option value="Travel & Hospitality">Travel &amp; Hospitality</option>
+              <option value="Civic & Public Data">Civic &amp; Public Data</option>
+              <option value="Healthcare">Healthcare</option>
+              <option value="Developer Tooling">Developer Tooling</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Short Description</span>
+            <textarea name="siteSummary" rows="3" required minlength="8" maxlength="240" placeholder="Describe what the site's agents and grounded actions can do…"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary">Register Agentic Site</button>
+          <p id="register-feedback" class="form-feedback" hidden></p>
+        </form>
+
+        <div class="community-lib-card">
+          <h3>Reusable Open-Source Library</h3>
+          <p class="muted">
+            Import <code>./lib/oaw-inspector.js</code> in any browser app or Node.js script to validate <code>agent-manifest.json</code> + <code>.network.json</code> bundles against MVP Profile 0.3, scan for leaked API keys, and generate <code>links.json</code> configs. Zero dependencies, MIT licensed.
+          </p>
+        </div>
+      </section>
+    </div>
+
+    <!-- Browser runtime assistant -->
+    <section id="assistant" class="panel assistant" aria-labelledby="assistant-heading">
+      <div class="panel-head">
+        <div>
+          <h2 id="assistant-heading">Ask AgentBeacon (4-Agent Browser Network)</h2>
+          <p class="muted">
+            Orchestrated in your browser by the official Open Agentic Web runtime: <code>beacon_concierge</code> delegates to <code>directory_scout</code>, <code>trust_auditor</code>, and <code>registry_curator</code> across 7 grounded actions.
+          </p>
+        </div>
+      </div>
+      <p class="assistant-note">
+        Your messages and this page's directory data go only to the LLM router you configure below (default: Mozilla Otari, or Bring-Your-Own-Key). Irreversible actions (<code>register_site</code>, <code>remove_site</code>) always ask for your explicit confirmation first.
+      </p>
+      <p id="assistant-status" role="status">Connecting the multi-agent runtime… You can use all directory and inspector tools above immediately.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>AgentBeacon · Open Agentic Web Challenge Entry · MIT License</span>
+      <span>Spec: MVP Profile 0.3 · Runtime: Official Browser Reference · Router: Mozilla Otari / BYOK</span>
+    </div>
+  </footer>
+</body>
+</html>
