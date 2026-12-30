@@ -1,0 +1,86 @@
+{
+  "brand": "AgentBeacon Assistant",
+  "networks": [
+    {
+      "name": "agentbeacon",
+      "front_man": "beacon_concierge",
+      "hocon": "./agentbeacon.network.json",
+      "description": "Discover verified Open Agentic Web sites, audit MVP Profile 0.3 conformance, compare trust posture, generate links.json snippets, and register new sites.",
+      "tags": [
+        "agentified-website",
+        "trust-inspector",
+        "discovery-directory",
+        "conformance"
+      ],
+      "sample_queries": [
+        "Which verified agentic websites in the directory have a Trust Score of 95 or higher?",
+        "Inspect AgentBeacon's own manifest and explain its trust score and agent topology.",
+        "Compare Little Oven Pizza and Tidewhistle Guesthouse side by side.",
+        "Generate a links.json and allowed_peers snippet to connect to Tidewhistle Guesthouse and Little Oven Pizza.",
+        "Audit the Unverified Sandbox Demo and tell me exactly which MVP Profile 0.3 checks it fails.",
+        "Register a new agentic site called Open Transit Guide at https://transit.cascadia-open.example in Civic & Public Data."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Runs local multi-agent discovery and client-side spec inspection actions on this page."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "agentbeacon",
+    "front_man": "beacon_concierge",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#0d9488"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "agentbeacon",
+        "front_man": "beacon_concierge",
+        "aliases": [
+          "agentbeacon",
+          "beacon_concierge"
+        ],
+        "url": "agentbeacon"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_directory_state",
+      "search_directory",
+      "inspect_site",
+      "compare_sites",
+      "generate_link_snippet",
+      "register_site",
+      "remove_site"
+    ]
+  }
+}
